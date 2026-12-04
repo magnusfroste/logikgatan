@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Logikgåtan – logik och problemlösning</title>
+  <meta name="description" content="Kluriga logiska problem för dig som vill mer: logikrutnät, sanningssägare och lögnare, kombinatorik, invarianter och strategi i spel. Varje gåta har exakt en lösning.">
+  <meta name="skolappar:version" content="1.0.0">
+  <meta name="skolappar:updated" content="2026-12-04">
+  <meta name="theme-color" content="#1d5c68">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <!-- Skolappar's snippet: anonymous counts of how the app is used, for its maker. Remove the line to opt out. -->
+  <script src="https://www.skolappar.org/kotten.js" defer></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <!-- Top left is Kotten's (Skolappar's home button): the bar starts to the right of it (style.css, .bar) -->
+    <header class="bar">
+      <button class="back" id="back" type="button" hidden aria-label="Tillbaka till stationerna">‹ Stationer</button>
+      <span class="score" id="score" aria-live="polite">⭐ 0</span>
+      <button class="icon" id="sound" type="button" aria-label="Ljud på" aria-pressed="true">🔊</button>
+    </header>
+
+    <section class="screen" id="home">
+      <h1>Logikgåtan</h1>
+      <p class="lead">Logik och problemlösning för dig som vill mer. Varje gåta har exakt en lösning – din uppgift är att hitta den och kunna säga <i>varför</i>.</p>
+      <div class="stations">
+        <button class="station" data-go="rutnat" type="button"><span class="glyph" aria-hidden="true">✓✗</span><b>Logikrutnätet</b><small>vem har vad? kryssa dig fram</small><em id="lvl-rutnat"></em><i id="star-rutnat"></i></button>
+        <button class="station" data-go="sanning" type="button"><span class="glyph" aria-hidden="true">S / L</span><b>Sanning eller lögn</b><small>sanningssägare och lögnare</small><em id="lvl-sanning"></em><i id="star-sanning"></i></button>
+        <button class="station" data-go="satt" type="button"><span class="glyph" aria-hidden="true">n!</span><b>Hur många sätt?</b><small>kombinatorik utan att räkna upp allt</small><em id="lvl-satt"></em><i id="star-satt"></i></button>
+        <button class="station" data-go="omojligt" type="button"><span class="glyph" aria-hidden="true">◩</span><b>Omöjligt?</b><small>invarianter och färgningar</small><em id="lvl-omojligt"></em><i id="star-omojligt"></i></button>
+        <button class="station" data-go="spel" type="button"><span class="glyph" aria-hidden="true">|||</span><b>Vinn spelet</b><small>strategi: tänk baklänges</small><em id="lvl-spel"></em><i id="star-spel"></i></button>
+        <button class="station" data-go="quiz" type="button"><span class="glyph" aria-hidden="true">Σ</span><b>Blandat prov</b><small>åtta problem från alla stationer</small><em id="lvl-quiz"></em><i id="star-quiz"></i></button>
+      </div>
+      <p class="note">Varje station börjar på nivå 1 (åk 7–8) och klättrar till nivå 2 (åk 9) och <b>Kluring</b>. Ledtrådar finns i tre steg – löser du utan ledtråd får du en extra stjärna. Inga klockor, inget att förlora.</p>
+      <div class="row"><button class="secondary" type="button" data-go="info">För läraren</button></div>
+      <p class="fine">Gratis, utan konto och utan reklam. Ingenting om dig lämnar enheten.</p>
+    </section>
+
+    <!-- Station 1: logic grids – a worked example first, then grids that climb to queues and either-or pairs -->
+    <section class="screen" id="rutnat" hidden>
+      <h2>Logikrutnätet <span class="count" id="rutnat-count"></span></h2>
+      <div class="intro" id="rutnat-intro">
+        <p class="task"><b>Exempel först.</b> Tre vänner har var sitt djur – alla olika. Tryck på <b>Nästa steg</b> och se hur ledtrådarna blir kryss (✗) och bockar (✓).</p>
+        <div class="card">
+          <ol class="clues" id="ex-clues"></ol>
+          <div class="grids" id="ex-grid"></div>
+          <p class="say" id="ex-say" aria-live="polite"></p>
+          <div class="row"><button class="secondary" type="button" id="ex-next">Nästa steg</button><button class="back" type="button" id="ex-reset">Börja om</button></div>
+        </div>
+        <p class="task">I utmaningen fyller du i rutnätet själv. Tryck en gång för ✗, två gånger för ✓. En bock kryssar automatiskt resten av raden och kolumnen (ljusa kryss).</p>
+        <button class="primary" type="button" id="rutnat-go">Starta utmaningen</button>
+      </div>
+      <div class="play" id="rutnat-play" hidden></div>
+      <div id="rutnat-result"></div>
+    </section>
+
+    <!-- Station 2: truth-tellers and liars – a live tester first -->
+    <section class="screen" id="sanning" hidden>
+      <h2>Sanning eller lögn <span class="count" id="sanning-count"></span></h2>
+      <div class="intro" id="sanning-intro">
+        <p class="task">På ön bor två sorters människor: <b>sanningssägare</b>, som alltid talar sant, och <b>lögnare</b>, som alltid ljuger. <b>Förutsäg först:</b> vem av de tre är sanningssägare? Pröva sedan – appen visar om varje påstående stämmer med ditt val.</p>
+        <div class="card"><div class="people" id="tt-people"></div><p class="say" id="tt-say" aria-live="polite"></p></div>
+        <button class="primary" type="button" id="sanning-go">Starta utmaningen</button>
+      </div>
+      <div class="play" id="sanning-play" hidden></div>
+      <div id="sanning-result"></div>
+    </section>
+
+    <!-- Station 3: how many ways – the lister: build every case, count, and see the formula -->
+    <section class="screen" id="satt" hidden>
+      <h2>Hur många sätt? <span class="count" id="satt-count"></span></h2>
+      <div class="intro" id="satt-intro">
+        <p class="task">Listaren skriver upp <i>alla</i> fall. Välj hur många saker och platser, och om ordningen spelar roll. <b>Gissa antalet i huvudet först</b> – tryck sedan på Visa alla.</p>
+        <div class="card">
+          <div class="row"><span class="grp"><span>Saker</span><button type="button" class="icon" id="ls-n-minus" aria-label="Färre saker">−</button><b id="ls-n"></b><button type="button" class="icon" id="ls-n-plus" aria-label="Fler saker">+</button></span>
+            <span class="grp"><span>Platser</span><button type="button" class="icon" id="ls-k-minus" aria-label="Färre platser">−</button><b id="ls-k"></b><button type="button" class="icon" id="ls-k-plus" aria-label="Fler platser">+</button></span></div>
+          <div class="row"><button type="button" class="toggle" id="ls-order" aria-pressed="true">Ordningen spelar roll</button><button type="button" class="toggle" id="ls-rep" aria-pressed="false">Samma får väljas igen</button></div>
+          <p class="say" id="ls-ex"></p>
+          <button type="button" class="secondary" id="ls-show">Visa alla</button>
+          <div class="listing" id="ls-list" aria-live="polite"></div>
+          <p class="say" id="ls-say" aria-live="polite"></p>
+        </div>
+        <button class="primary" type="button" id="satt-go">Starta utmaningen</button>
+      </div>
+      <div class="play" id="satt-play" hidden></div>
+      <div id="satt-result"></div>
+    </section>
+
+    <!-- Station 4: invariants and colourings – the domino board -->
+    <section class="screen" id="omojligt" hidden>
+      <h2>Omöjligt? <span class="count" id="omojligt-count"></span></h2>
+      <div class="intro" id="omojligt-intro">
+        <p class="task">Täck brädet med dominobrickor – en bricka täcker två grannrutor. Dra från en ruta till grannen, eller tryck på två rutor. <b>Förutsäg först:</b> går det när två motsatta hörn är borta?</p>
+        <div class="card">
+          <div class="row"><button type="button" class="toggle" data-board="full" aria-pressed="false">Helt bräde</button><button type="button" class="toggle" data-board="corners" aria-pressed="true">Motsatta hörn borta</button><button type="button" class="toggle" data-board="side" aria-pressed="false">Två grannhörn borta</button></div>
+          <div class="board-host" id="db-host"></div>
+          <p class="say" id="db-say" aria-live="polite"></p>
+          <div class="row"><button type="button" class="back" id="db-clear">Ta bort brickorna</button></div>
+        </div>
+        <button class="primary" type="button" id="omojligt-go">Starta utmaningen</button>
+      </div>
+      <div class="play" id="omojligt-play" hidden></div>
+      <div id="omojligt-result"></div>
+    </section>
+
+    <!-- Station 5: strategy – play against the computer and find the losing positions -->
+    <section class="screen" id="spel" hidden>
+      <h2>Vinn spelet <span class="count" id="spel-count"></span></h2>
+      <div class="intro" id="spel-intro">
+        <p class="task">Ni turas om att ta 1, 2 eller 3 stickor. <b>Den som tar den sista vinner.</b> Spela mot datorn. <b>Förutsäg först:</b> med 12 stickor – vill du börja eller inte?</p>
+        <div class="card">
+          <div class="row"><span class="grp"><span>Stickor</span><button type="button" class="icon" id="fp-minus" aria-label="Färre stickor">−</button><b id="fp-n"></b><button type="button" class="icon" id="fp-plus" aria-label="Fler stickor">+</button></span>
+            <button type="button" class="toggle" id="fp-first" aria-pressed="true">Jag börjar</button><button type="button" class="secondary" id="fp-new">Ny match</button></div>
+          <div class="game" id="fp-game"></div>
+          <h3>Räkna baklänges</h3>
+          <p class="say">Ställningen 0 är förlust för den som ska dra – den andra tog ju sista stickan. Tryck för att avgöra nästa tal: vinst (V) eller förlust (F) för den som ska dra?</p>
+          <div class="line" id="fp-line"></div>
+          <div class="row"><button type="button" class="secondary" id="fp-step">Nästa tal</button><button type="button" class="back" id="fp-reset">Börja om</button></div>
+          <p class="say" id="fp-say" aria-live="polite"></p>
+        </div>
+        <button class="primary" type="button" id="spel-go">Starta utmaningen</button>
+      </div>
+      <div class="play" id="spel-play" hidden></div>
+      <div id="spel-result"></div>
+    </section>
+
+    <!-- The mixed test -->
+    <section class="screen" id="quiz" hidden>
+      <h2>Blandat prov <span class="count" id="quiz-count"></span></h2>
+      <div class="intro" id="quiz-intro" hidden></div>
+      <div class="play" id="quiz-play" hidden></div>
+      <div id="quiz-result"></div>
+    </section>
+
+    <section class="screen" id="info" hidden>
+      <h2>För läraren</h2>
+      <div class="card info">
+        <p>Logikgåtan är för elever i åk 7–9 som vill ha en utmaning: logiska resonemang i flera steg, kombinatorik, invarianter och strategi. Alla gåtor skapas av appen och kontrolleras med kod så att de har exakt en lösning.</p>
+        <h3>Det här tränar appen (Lgr22, matematik 7–9)</h3>
+        <ul>
+          <li><b>MA.7-9.6.1</b> Strategier för att lösa matematiska problem i olika situationer och inom olika ämnesområden samt värdering av valda strategier och metoder.</li>
+          <li><b>MA.7-9.4.2</b> Kombinatoriska principer och hur de kan användas i olika situationer.</li>
+          <li><b>MA.7-9.1.1</b> Reella tal och deras egenskaper samt talens användning i matematiska situationer.</li>
+          <li><b>MA.7-9.2.4</b> Mönster i talföljder och geometriska mönster samt hur de konstrueras, beskrivs och uttrycks generellt.</li>
+        </ul>
+        <h3>Så kan du använda den på en lektion</h3>
+        <ul>
+          <li>Visa dominobrädet med två motsatta hörn borta för klassen: låt alla gissa, pröva och sedan förklara varför det är omöjligt.</li>
+          <li>Låt elever som blir klara tidigt ta en station i taget (3–5 minuter) och skriva ner sitt resonemang med egna ord.</li>
+          <li>Avsluta med stickspelet på tavlan: klassen mot läraren. Vem hittar förlustställningarna först – och kan bevisa dem?</li>
+        </ul>
+        <h3>Nivåer och stjärnor</h3>
+        <p>Nivå 1 motsvarar åk 7–8, nivå 2 åk 9 och Kluring en smak av gymnasiet. Två rätt i rad på första försöket ger en nivå upp, en uppgift som missas två gånger ger en nivå ner. Rätt på första försöket ger en stjärna, utan ledtråd en till. Fyra rätt i rad på första försöket gör stationen <b>klar</b>. Missade uppgifter kommer tillbaka senare i omgången.</p>
+        <p class="fine">Ingen inloggning, ingen reklam. Stjärnor, nivåer och ljudval sparas bara på enheten.</p>
+      </div>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
